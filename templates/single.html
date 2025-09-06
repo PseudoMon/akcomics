@@ -21,7 +21,7 @@
 <body>
   <header>
     <h1>Arknights Global Webcomics</h1>
-    <p>Man idk</p>
+    <p><a href="index.html">Click to go back to the list</a></p>
     <p>
       <button id="dualPageButton">Dual Pages Mode</button>
       <button id="singlePageButton">Single Page Mode</button>
@@ -31,20 +31,39 @@
   <main>
     <header>
       <h2>{{ comic_name }}</h2>
-      <h3>{{ name }}</h3>
-    </header>
+      
+      {% if chapters %}
+        <details>
+          <summary>Link to the other chapters</summary>
+          <ol>
+            {% for chapter in chapters %}
+              <li><a href="{{ chapter.url | e }}.html">{{ chapter["name"] }}</a></li>
+            {% endfor %}
+          </ol>
+        </details>
 
-    {% if chapters %}
-    <ol>
-      <li><a href="">{ comic }</a></li>
-    </ol>
-    {% endif %}
+        <h3>{{ name }}</h3>
+
+        <p><i>{{ description }}</i></p>
+      {% endif %}
+
+      <details>
+        <summary>Direct links to all pages</summary>
+        <ol>
+          {% for pagelink in pagelinks %}
+          <li><a href="{{pagelink}}">Page {{ loop.index }}</a></li>
+          {% endfor %}
+        </ol>
+      </details>
+    </header>
 
     <div class="pages">
       {% for pagelink in pagelinks %}
         <img loading="lazy" src="{{ pagelink }}"/>
       {% endfor %}
     </div>
+
+    <a href="#">Scroll back to top</a>
   </main>
 </body>
 </html>

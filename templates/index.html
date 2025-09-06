@@ -8,19 +8,28 @@
 
 <body>
   <h1>Arknights Global Webcomics</h1>
-  <p>Because Y*star's comid reader piss me off to no end</p>
+  <p>Arknights comics, as available in arknights.global, but in a far simpler reader that loads faster and you can zoom in to. I speedran making this in half a business day.</p>
+
+  <p>Clicking on the "Read here" button will load all the comic images in one website page. You can also use the direct links to get the direct image one by one, if you prefer that. Note that the images can be pretty big!</p>
+
+  <ol>
+    {% for comic in comics %}
+      <li><a href="#{{ comic['name'] }}">{{ comic["name"] }}</a></li>
+    {% endfor %}
+  </ol>
 
   {% for comic in comics %}
-    <h2>{{ comic["name"] }}</h2>
+    <h2 id="{{ comic['name'] }}">{{ comic["name"] }}</h2>
+    <p><i>{{ comic["chapters"][0]["description"] }}</i></p>
+
     {% for chapter in comic["chapters"] %}
       {% if loop.length > 1 %} 
         <h3>{{ chapter["name"] }}</h3>
       {% endif %}
-        
-      <p><i>{{ chapter["description"] }}</i></p>
 
+      <p><strong><a href="{{ chapter['url'] }}.html">Read here</a></strong></p>  
       <details>
-        <summary>Links to all pages</summary>
+        <summary>Direct links to all pages</summary>
         <ol>
           {% for pagelink in chapter["pagelinks"] %}
           <li><a href="{{pagelink}}">Page {{ loop.index }}</a></li>
@@ -28,6 +37,8 @@
         </ol>
       </details>
     {% endfor %}
+
+    <hr>
   {% endfor %}
 </ol>
 </body>

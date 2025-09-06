@@ -3,8 +3,10 @@ import json
 import glob
 from pathvalidate import sanitize_filename
 from jinja2 import Environment, FileSystemLoader
+import urllib
+import unidecode
 
-def get_chapters_data(comicid):
+def get_raw_chapters_data(comicid):
 	baseurl = "https://arknights.global/api/resource/comic/details?index=1&size=9999&name={0}"
 	url = baseurl.format(comicid)
 	print("Getting data from: " + url)
@@ -17,7 +19,7 @@ def get_chapters_data(comicid):
 def get_id_filename(inputstring):
 	comicid = inputstring.split("?name=")[1]
 
-	filename = sanitize_filename(comicid.replace(":", "-"))
+	filename = sanitize_filename(comicid.replace(":", ""))
 
 	return (comicid, filename)
 
@@ -28,7 +30,7 @@ def dumpdata(jsondata, filename):
 
 def dumpdata_from_url(source):
 	comic, filename = get_id_filename(source)
-	chapters = get_chapters_data(comic)
+	chapters = get_raw_chapters_data(comic)
 
 	for idx, chapter in enumerate(chapters):
 		if (len(chapters) > 1):
@@ -44,6 +46,7 @@ def load_existing(filename):
 
 def get_clean_data():
 	filelist = glob.glob("comicsdata/*")
+	print("Filelist: ")
 	print(filelist)
 	alldata = []
 	cleandatalist = []
@@ -62,9 +65,18 @@ def get_clean_data():
 
 		chapterdata = get_chapter_data(rawdata)
 		cleandata["chapters"].append(chapterdata)
+		cleandata["chapters"] = sorted(
+			cleandata["chapters"], key=lambda x: x["chapternum"]
+		)
 
 		if len(existing) == 0:
 			cleandatalist.append(cleandata)
+
+	for comic in cleandatalist:
+		comic["update"] = comic["chapters"][-1]["update"]
+
+		for idx, chapter in enumerate(comic["chapters"]):
+			chapter["url"] = get_filename(comic, idx)
 
 	return cleandatalist
 
@@ -72,39 +84,71 @@ def get_chapter_data(rawdata):
 	return { 
 		"name": rawdata["detailsName"], 
 		"description": rawdata["comicDescribe"],
-		"pagelinks": rawdata["detailsContent"]
+		"chapternum": rawdata["chapter"],
+		"pagelinks": rawdata["detailsContent"],
+		"update": rawdata["update"],
 	}
 
-def create_index_page():
-	alldata = get_clean_data()
+def create_index_page(cleandata):
+	sorteddata = sorted(cleandata, key=lambda x: x["update"], reverse=True)
 
 	environment = Environment(loader=FileSystemLoader("templates/"))
 	template = environment.get_template("index.html")
 
 	content = template.render(
-	    comics=alldata
+	    comics=sorteddata
 	)
 
 	with open("results/index.html", "w") as file:
 		file.write(content)
 
+def create_chapter_page(comicdata, chapterdata):
+	environment = Environment(loader=FileSystemLoader("templates/"))
+	template = environment.get_template("single.html")
+
+	chapters = comicdata["chapters"] if len(comicdata["chapters"]) > 1 else None
+
+	content = template.render(
+		chapterdata,
+	    comic_name = comicdata["name"],
+	    chapters = chapters
+	)
+
+	print("Creating page at " + chapterdata["url"])
+	with open(f"results/{chapterdata['url']}.html", "w") as file:
+		file.write(content)
+
+
+def get_filename(comicdata, chapteridx):
+	filename = comicdata["name"]\
+		.replace(":", "")\
+		.replace(",", "")\
+		.replace("!", "")\
+		.replace("'", "")
+	filename = urllib.parse.quote_plus(filename)
+	# filename = sanitize_filename(filename).lower()
+
+	if chapteridx > 0:
+		filename = filename + f"-{chapteridx + 1}" 
+
+	print(filename)
+	return filename
+
+def create_chapter_pages(cleandata):
+	cleandata = get_clean_data()
+	for comic in cleandata:
+		for chapter in comic["chapters"]:
+			create_chapter_page(comic, chapter)
+
+if __name__ == "__main__":
+	alldata = get_clean_data()
+	create_index_page(alldata)
+	create_chapter_pages(alldata)
+
 #dumpdata_from_url("https://www.arknights.global/comic?name=Prelude%20Suite:%20Keen-Edge,%20Silver%20Blade")
 
-filepath = "comicsdata/Prelude%20Suite-%20Keen-Edge,%20Silver%20Blade-2.json"
-chapter = {}
-with open(filepath, "r") as f:
-	jsondata = json.load(f)
-	chapter = get_chapter_data(jsondata)
-
-environment = Environment(loader=FileSystemLoader("templates/"))
-template = environment.get_template("single.html")
-
-content = template.render(
-	chapter,
-    comic_name = "Prelude Suite: Keen-Edge, Silver Blade",
-)
-
-with open("results/singletest.html", "w") as file:
-	file.write(content)
-
-
+# filepath = "comicsdata/Prelude%20Suite-%20Keen-Edge,%20Silver%20Blade-2.json"
+# chapter = {}
+# with open(filepath, "r") as f:
+# 	jsondata = json.load(f)
+# 	chapter = get_chapter_data(jsondata)
