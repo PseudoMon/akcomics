@@ -124,9 +124,10 @@ def get_filename(comicdata, chapteridx):
 		.replace(":", "")\
 		.replace(",", "")\
 		.replace("!", "")\
-		.replace("'", "")
+		.replace("'", "")\
+		.replace("?", "")
 	filename = urllib.parse.quote_plus(filename)
-	# filename = sanitize_filename(filename).lower()
+	filename = sanitize_filename(filename).lower()
 
 	if chapteridx > 0:
 		filename = filename + f"-{chapteridx + 1}" 
