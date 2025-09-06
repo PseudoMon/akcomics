@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Arknights Global Webcomics</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sakura.css/css/sakura.css" type="text/css">
+</head>
+<body>
+  <h1>Arknights Global Webcomics</h1>
+  <p>I'll make this pretty later, for now I need sleep.</p>
+
+  {% for comic in comics %}
+    <h2>{{ comic["name"] }}</h2>
+    {% for chapter in comic["chapters"] %}
+      {% if loop.length > 1 %} 
+        <h3>{{ chapter["name"] }}</h3>
+      {% endif %}
+        
+      <p><i>{{ chapter["description"] }}</i></p>
+
+      <details>
+        <summary>Links to all pages</summary>
+        <ol>
+          {% for pagelink in chapter["pagelinks"] %}
+          <li><a href="{{pagelink}}">Page {{ loop.index }}</a></li>
+          {% endfor %}
+        </ol>
+      </details>
+    {% endfor %}
+  {% endfor %}
+</ol>
+</body>
+</html>
