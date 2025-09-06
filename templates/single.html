@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sakura.css/css/sakura.css" type="text/css">
+  <link rel="stylesheet" href="css/akcomics.css" type="text/css">
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      document.getElementById("dualPageButton")
+        .addEventListener("click", (event) => {
+          document.body.classList.add("dual");
+        })
+
+      document.getElementById("singlePageButton")
+        .addEventListener("click", (event) => {
+          document.body.classList.remove("dual");
+        })
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <h1>Arknights Global Webcomics</h1>
+    <p>Man idk</p>
+    <p>
+      <button id="dualPageButton">Dual Pages Mode</button>
+      <button id="singlePageButton">Single Page Mode</button>
+    </p>
+  </header>
+  
+  <main>
+    <header>
+      <h2>{{ comic_name }}</h2>
+      <h3>{{ name }}</h3>
+    </header>
+
+    {% if chapters %}
+    <ol>
+      <li><a href="">{ comic }</a></li>
+    </ol>
+    {% endif %}
+
+    <div class="pages">
+      {% for pagelink in pagelinks %}
+        <img loading="lazy" src="{{ pagelink }}"/>
+      {% endfor %}
+    </div>
+  </main>
+</body>
+</html>

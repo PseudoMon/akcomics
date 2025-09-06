@@ -1,0 +1,20 @@
+body.dual {
+	max-width: 88vw;
+}
+
+.pages {
+	display: grid;
+	grid-template-columns: 1fr;
+	direction: ltr;
+}
+
+.dual .pages {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	direction: rtl;
+}
+
+.dual header {
+	max-width: 38em;
+	margin: 0 auto;
+}

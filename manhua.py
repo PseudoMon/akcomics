@@ -60,18 +60,20 @@ def get_clean_data():
 		if len(existing) > 0:
 			cleandata = existing[0]
 
-		chapterdata = { 
-			"name": rawdata["detailsName"], 
-			"description": rawdata["comicDescribe"],
-			"pagelinks": rawdata["detailsContent"]
-		}
-
+		chapterdata = get_chapter_data(rawdata)
 		cleandata["chapters"].append(chapterdata)
 
 		if len(existing) == 0:
 			cleandatalist.append(cleandata)
 
 	return cleandatalist
+
+def get_chapter_data(rawdata):
+	return { 
+		"name": rawdata["detailsName"], 
+		"description": rawdata["comicDescribe"],
+		"pagelinks": rawdata["detailsContent"]
+	}
 
 def create_index_page():
 	alldata = get_clean_data()
@@ -87,4 +89,22 @@ def create_index_page():
 		file.write(content)
 
 #dumpdata_from_url("https://www.arknights.global/comic?name=Prelude%20Suite:%20Keen-Edge,%20Silver%20Blade")
-#create_index_page()
+
+filepath = "comicsdata/Prelude%20Suite-%20Keen-Edge,%20Silver%20Blade-2.json"
+chapter = {}
+with open(filepath, "r") as f:
+	jsondata = json.load(f)
+	chapter = get_chapter_data(jsondata)
+
+environment = Environment(loader=FileSystemLoader("templates/"))
+template = environment.get_template("single.html")
+
+content = template.render(
+	chapter,
+    comic_name = "Prelude Suite: Keen-Edge, Silver Blade",
+)
+
+with open("results/singletest.html", "w") as file:
+	file.write(content)
+
+
