@@ -8,9 +8,11 @@
 
 <body>
   <h1>Arknights Global Webcomics</h1>
-  <p>Arknights comics, as available in arknights.global, but in a far simpler reader that loads faster and you can zoom in to. I speedran making this in half a business day.</p>
+  <p>Arknights comics, as available in arknights.global, but in a simpler reader that loads faster and you can zoom in to. I speedran making this in half a business day.</p>
 
-  <p>Clicking on the "Read here" button will load all the comic images in one website page. You can also use the direct links to get the direct image one by one, if you prefer that. Note that the images can be pretty big!</p>
+  <p>Clicking on the "Read here" button will load all the comic images for one chapter in one website page (with lazy-loading). You can also use the direct links to get the direct image one by one, if you prefer that. Note that the images can be pretty big!</p>
+
+  <p>This website is not automatically updated but updating it is pretty easy. <a href="https://twitter.com/PseudoMonious">Holler at me</a> if there's a new comic release and you want it here.</p>
 
   <ol>
     {% for comic in comics %}
@@ -24,7 +26,7 @@
 
     {% for chapter in comic["chapters"] %}
       {% if loop.length > 1 %} 
-        <h3>{{ chapter["name"] }}</h3>
+        <h4>{{ chapter["name"] }}</h4>
       {% endif %}
 
       <p><strong><a href="{{ chapter['url'] }}.html">Read here</a></strong></p>  

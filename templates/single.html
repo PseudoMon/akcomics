@@ -31,6 +31,7 @@
   <main>
     <header>
       <h2>{{ comic_name }}</h2>
+      <p><i>{{ description }}</i></p>
       
       {% if chapters %}
         <details>
@@ -43,8 +44,6 @@
         </details>
 
         <h3>{{ name }}</h3>
-
-        <p><i>{{ description }}</i></p>
       {% endif %}
 
       <details>
